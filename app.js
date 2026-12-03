@@ -1342,14 +1342,6 @@ function fileToDataUrl(file, maxWidth = 1024) {
     reader.readAsDataURL(file);
   });
 }
-document.addEventListener("DOMContentLoaded", () => {
-  const modal = document.getElementById("tryon-modal");
-  const openModalBtn = document.getElementById("open-tryon-modal");
-  const closeModalBtn = document.getElementById("close-tryon-modal");
-  const tryOnBtn = document.getElementById("tryon-btn");
-  const fileInput = document.getElementById("model-photo-file");
-  const resultImgEl = document.getElementById("tryon-result-img");
-  const statusEl = document.getElementById("tryon-status");
 
   // Open popup when clicking the bottom-bar Try-On button
   if (openModalBtn && modal) {
@@ -1394,4 +1386,3 @@ document.addEventListener("DOMContentLoaded", () => {
       tryOnBtn.disabled = false;
     }
   });
-});
