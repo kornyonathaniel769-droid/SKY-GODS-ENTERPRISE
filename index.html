@@ -174,22 +174,13 @@
 </button>
 
 <!-- Virtual Try-On Popup Modal -->
-<div id="tryon-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; align-items:center; justify-content:center; padding:16px; overflow-y:auto;">
-  <div style="background:#ffffff; color:#111111; width:100%; max-width:440px; border-radius:14px; padding:20px; position:relative; box-shadow:0 10px 30px rgba(0,0,0,0.3); font-family:sans-serif; max-height:90vh; overflow-y:auto;">
+<div id="tryon-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#ffffff; color:#111111; width:100%; max-width:420px; border-radius:14px; padding:20px; position:relative; box-shadow:0 10px 30px rgba(0,0,0,0.3); font-family:sans-serif;">
     <button type="button" id="close-tryon-modal" style="position:absolute; top:12px; right:14px; background:none; border:none; font-size:22px; cursor:pointer; color:#333;">&times;</button>
 
-    <h3 style="margin:0 0 6px; font-size:18px;">Virtual Auto-Fitting</h3>
-    <p style="margin:0 0 12px; font-size:13px; color:#555;">Pick an item and upload your photo.</p>
+    <h3 style="margin:0 0 8px; font-size:18px;">Virtual Auto-Fitting</h3>
+    <p style="margin:0 0 14px; font-size:13px; color:#555;">Upload a clear front-facing photo to try on this outfit.</p>
 
-    <label for="tryon-item-select" style="display:block; font-size:12px; font-weight:bold; margin-bottom:4px;">1. Select Item</label>
-    <select id="tryon-item-select" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; margin-bottom:10px; font-size:14px;"></select>
-
-    <div style="display:flex; align-items:center; gap:10px; background:#f6f6f6; padding:8px 10px; border-radius:8px; margin-bottom:12px;">
-      <img id="tryon-garment-preview" src="" alt="Selected Item" style="width:54px; height:54px; object-fit:cover; border-radius:6px; background:#ddd;" />
-      <div id="tryon-item-label" style="font-size:12px; font-weight:bold; color:#333;"></div>
-    </div>
-
-    <label for="tryon-photo-input" style="display:block; font-size:12px; font-weight:bold; margin-bottom:4px;">2. Upload Your Photo</label>
     <input type="file" id="tryon-photo-input" accept="image/*" style="width:100%; margin-bottom:12px; font-size:14px;" />
 
     <button type="button" id="generate-tryon-btn" style="width:100%; padding:12px; background:#111111; color:#ffffff; border:none; border-radius:8px; font-weight:bold; font-size:15px; cursor:pointer;">
@@ -203,46 +194,25 @@
     </div>
   </div>
 </div>
+
+<!-- Online (Fal.ai) + Free Fallback (IDM-VTON) Auto-Fitting Script -->
 <script type="module">
   import { Client } from "https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js";
 
+  // 1. Replace with an exact image file inside your /images folder
+  const DEFAULT_GARMENT_PATH = "images/Men stainless steel watch 15.jpg";
+  // 2. Optional: Add your Fal.ai key for fast online fitting, or leave "" to use the free IDM-VTON fallback
   const FAL_API_KEY = "";
-
-  const CATALOG_ITEMS = [
-    { name: "Big Man Hoodies", falCategory: "tops", description: "black sweatshirt", path: "images/Big Man Hoodies.jpg" },
-    { name: "Men Multi-Colours Sneaker", falCategory: "auto", description: "sneakers footwear", path: "images/Men multi-Colours sneaker.jpg" },
-    { name: "Men Stainless Steel Watch", falCategory: "auto", description: "wristwatch", path: "images/Men stainless steel watch 15.jpg" },
-    { name: "Ladies Gift Set", falCategory: "auto", description: "chain necklace", path: "images/Ladies Gift set.jpg" }
-  ];
 
   const modal = document.getElementById("tryon-modal");
   const openBtn = document.getElementById("open-tryon-modal");
   const closeBtn = document.getElementById("close-tryon-modal");
-  const itemSelect = document.getElementById("tryon-item-select");
-  const garmentPreview = document.getElementById("tryon-garment-preview");
-  const itemLabel = document.getElementById("tryon-item-label");
   const fileInput = document.getElementById("tryon-photo-input");
   const generateBtn = document.getElementById("generate-tryon-btn");
   const statusEl = document.getElementById("tryon-status");
   const resultImgEl = document.getElementById("tryon-result-img");
 
-  function updatePreview() {
-    const current = CATALOG_ITEMS[itemSelect.selectedIndex] || CATALOG_ITEMS[0];
-    if (!current) return;
-    garmentPreview.src = current.path;
-    itemLabel.textContent = current.name;
-  }
-
-  CATALOG_ITEMS.forEach((item, index) => {
-    const opt = document.createElement("option");
-    opt.value = String(index);
-    opt.textContent = item.name;
-    itemSelect.appendChild(opt);
-  });
-
-  itemSelect.addEventListener("change", updatePreview);
-  updatePreview();
-
+  // Open & close popup
   openBtn.addEventListener("click", () => {
     modal.style.display = "flex";
   });
@@ -264,7 +234,8 @@
     });
   }
 
-  async function runFalTryOn(humanImageUrl, garmentImageUrl, category) {
+  // Primary Online API: Fal.ai FASHN v1.6
+  async function runFalTryOn(humanImageUrl, garmentImageUrl) {
     const res = await fetch("https://fal.run/fal-ai/fashn/tryon/v1.6", {
       method: "POST",
       headers: {
@@ -274,7 +245,7 @@
       body: JSON.stringify({
         model_image: humanImageUrl,
         garment_image: garmentImageUrl,
-        category: category || "auto"
+        category: "auto"
       })
     });
     if (!res.ok) throw new Error("Fal.ai request failed");
@@ -284,7 +255,8 @@
     return outUrl;
   }
 
-  async function runIdmVtonFallback(humanFile, garmentUrl, garmentDescription) {
+  // Free Fallback: Hugging Face IDM-VTON
+  async function runIdmVtonFallback(humanFile, garmentUrl) {
     const garmentRes = await fetch(garmentUrl);
     if (!garmentRes.ok) throw new Error("Garment image not found at: " + garmentUrl);
     const garmentBlob = await garmentRes.blob();
@@ -293,7 +265,7 @@
     const result = await client.predict("/tryon", {
       dict: { background: humanFile, layers: [], composite: null },
       garm_img: garmentBlob,
-      garment_des: garmentDescription || "stylish apparel",
+      garment_des: "stylish apparel",
       is_checked: true,
       is_checked_crop: false,
       denoise_steps: 30,
@@ -305,6 +277,7 @@
     return outUrl;
   }
 
+  // Run Auto-Fitting on Click
   generateBtn.addEventListener("click", async () => {
     const file = fileInput.files?.[0];
     if (!file) {
@@ -312,24 +285,21 @@
       return;
     }
 
-    const selectedItem = CATALOG_ITEMS[itemSelect.selectedIndex] || CATALOG_ITEMS[0];
-    if (!selectedItem) return;
-
     generateBtn.disabled = true;
     resultImgEl.style.display = "none";
-    statusEl.textContent = `Preparing ${selectedItem.name}...`;
+    statusEl.textContent = "Preparing your photo...";
 
     try {
-      const garmentFullUrl = new URL(selectedItem.path, window.location.href).href;
+      const garmentFullUrl = new URL(DEFAULT_GARMENT_PATH, window.location.href).href;
       let finalImageUrl = "";
 
       if (FAL_API_KEY.trim() !== "") {
         statusEl.textContent = "Generating online fit (Fal.ai)...";
         const humanDataUrl = await fileToDataUrl(file);
-        finalImageUrl = await runFalTryOn(humanDataUrl, garmentFullUrl, selectedItem.falCategory);
+        finalImageUrl = await runFalTryOn(humanDataUrl, garmentFullUrl);
       } else {
-        statusEl.textContent = `Fitting ${selectedItem.name} (20–40s)...`;
-        finalImageUrl = await runIdmVtonFallback(file, garmentFullUrl, selectedItem.description);
+        statusEl.textContent = "Running free auto-fitting backup (20–40s)...";
+        finalImageUrl = await runIdmVtonFallback(file, garmentFullUrl);
       }
 
       resultImgEl.src = finalImageUrl;
@@ -337,7 +307,7 @@
       statusEl.textContent = "Done!";
     } catch (err) {
       console.error("Try-On Error:", err);
-      statusEl.textContent = "Could not generate right now. Check that the image exists in /images.";
+      statusEl.textContent = "Could not generate right now. Check console or try again.";
     } finally {
       generateBtn.disabled = false;
     }
