@@ -203,18 +203,16 @@
     </div>
   </div>
 </div>
-
 <script type="module">
   import { Client } from "https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js";
 
-  const FAL_API_KEY = ""; // Leave "" for free IDM-VTON fallback, or put your Fal.ai key here
+  const FAL_API_KEY = "";
 
-  // Keep only the few items you want—just replace each path with an exact file in /images
   const CATALOG_ITEMS = [
-    { name: "Black Bear Sweatshirt", falCategory: "tops", description: "black sweatshirt", path: "images/Big Men Hoodies.jpg" },
-    { name: "Sneakers", falCategory: "auto", description: "sneakers footwear", path: "images/Men multi-Colours sneaker.jpg" },
-    { name: "Wristwatch", falCategory: "auto", description: "wristwatch", path: "images/Men stainless steel watch 15.jpg" },
-    { name: "Necklace", falCategory: "auto", description: "chain necklace", path: "images/Ladies Gift set.jpg" }
+    { name: "Big Man Hoodies", falCategory: "tops", description: "black sweatshirt", path: "images/Big Man Hoodies.jpg" },
+    { name: "Men Multi-Colours Sneaker", falCategory: "auto", description: "sneakers footwear", path: "images/Men multi-Colours sneaker.jpg" },
+    { name: "Men Stainless Steel Watch", falCategory: "auto", description: "wristwatch", path: "images/Men stainless steel watch 15.jpg" },
+    { name: "Ladies Gift Set", falCategory: "auto", description: "chain necklace", path: "images/Ladies Gift set.jpg" }
   ];
 
   const modal = document.getElementById("tryon-modal");
@@ -241,18 +239,19 @@
     opt.textContent = item.name;
     itemSelect.appendChild(opt);
   });
+
   itemSelect.addEventListener("change", updatePreview);
   updatePreview();
 
-  openBtn?.addEventListener("click", () => {
-    if (modal) modal.style.display = "flex";
+  openBtn.addEventListener("click", () => {
+    modal.style.display = "flex";
   });
 
-  closeBtn?.addEventListener("click", () => {
-    if (modal) modal.style.display = "none";
+  closeBtn.addEventListener("click", () => {
+    modal.style.display = "none";
   });
 
-  modal?.addEventListener("click", (e) => {
+  modal.addEventListener("click", (e) => {
     if (e.target === modal) modal.style.display = "none";
   });
 
@@ -306,8 +305,8 @@
     return outUrl;
   }
 
-  generateBtn?.addEventListener("click", async () => {
-    const file = fileInput?.files?.[0];
+  generateBtn.addEventListener("click", async () => {
+    const file = fileInput.files?.[0];
     if (!file) {
       statusEl.textContent = "Please choose a photo first.";
       return;
@@ -338,7 +337,7 @@
       statusEl.textContent = "Done!";
     } catch (err) {
       console.error("Try-On Error:", err);
-      statusEl.textContent = "Could not generate right now. Check that the image path exists in /images.";
+      statusEl.textContent = "Could not generate right now. Check that the image exists in /images.";
     } finally {
       generateBtn.disabled = false;
     }
