@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SKY GODS Enterprise | Trusted Electronics &amp; Appliances</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="live-bg-layer" aria-hidden="true">
+    <span class="live-orb live-orb-1"></span>
+    <span class="live-orb live-orb-2"></span>
+    <span class="live-orb live-orb-3"></span>
+  </div>
+
+  <header class="site-header">
+    <div class="header-top">
+      <div class="brand-block">
+        <h1>SKY GODS Enterprise</h1>
+        <button type="button" id="themeToggleBtn" class="theme-btn">Theme</button>
+      </div>
+      <div class="header-cart-bar">
+        <span id="headerCartSummary">0 items - GH₵ 0.00</span>
+        <button type="button" id="clearCartBtn" class="btn-clear-sm">Clear Cart</button>
+        <button type="button" id="openCartFromHeaderBtn" class="btn-checkout-sm">Checkout</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Column 1: Welcome, Search & New Arrivals -->
+    <section id="homeSection" class="products-section" aria-label="New Arrivals and Products">
+      <h2>Welcome to SKY GODS Enterprise</h2>
+      <input
+        type="search"
+        id="searchInput"
+        class="search-input"
+        placeholder="Search premium appliances..."
+      />
+
+      <h3 class="section-heading">New Arrivals</h3>
+      <div id="newArrivalsSlideshow" class="slideshow-box"></div>
+      <div id="mainProductsGrid" class="products-grid"></div>
+    </section>
+
+    <!-- Column 2: Category Explorer -->
+    <section id="categoriesSection" class="category-explorer" aria-label="Category Explorer">
+      <aside id="categorySidebar" class="category-sidebar"></aside>
+
+      <div class="subcategory-panel">
+        <div id="seeAllBanner" class="see-all-banner" style="display: none;">
+          <span>SEE ALL PRODUCTS</span>
+          <button type="button" id="backToCategoriesBtn" class="back-btn">Back to Categories</button>
+        </div>
+
+        <div id="subCategoryGroups"></div>
+
+        <div id="categoryProductsWrapper" style="display: none;">
+          <h3 id="categoryProductsTitle"></h3>
+          <div id="categoryProductsGrid" class="products-grid"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Column 3: Wallet Payment & Quick Cart -->
+    <aside id="accountSection" class="payment-panel" aria-label="Wallet Payment and Cart">
+      <div class="wallet-card">
+        <h3>Wallet Payment</h3>
+        <p>Momo/Cash:<br /><strong>0507762570</strong></p>
+      </div>
+
+      <div class="sidebar-cart-box">
+        <h3>Your Cart</h3>
+        <div id="sidebarCartPreview" class="sidebar-cart-items"></div>
+        <div class="sidebar-promo-row">
+          <input type="text" id="sidebarPromoInput" placeholder="Code (SKY10)" />
+          <button type="button" id="sidebarApplyPromoBtn">Apply</button>
+        </div>
+        <div class="sidebar-total">Total: GH₵ <span id="sidebarCartTotal">0.00</span></div>
+        <button type="button" id="sidebarChatBtn" class="btn-chat-us">Chat with Us</button>
+        <button type="button" id="sidebarCheckoutBtn" class="btn-checkout-full">Checkout to WhatsApp</button>
+      </div>
+    </aside>
+  </main>
+<!-- Live Welcome Ticker Banner -->
+  <div class="welcome-ticker-bar" aria-label="Welcome Banner">
+    <div class="welcome-ticker-track">
+      <span>&#9889; Welcome to SkyGods Enterprise &mdash; Trusted Electronics &amp; Appliances &bull; Fast Delivery &amp; Promo Code: SKY10 &#9889;</span>
+      <span>&#9889; Welcome to SkyGods Enterprise &mdash; Trusted Electronics &amp; Appliances &bull; Fast Delivery &amp; Promo Code: SKY10 &#9889;</span>
+    </div>
+  </div>
+  <!-- Bottom Navigation Bar -->
+  <nav class="bottom-nav" aria-label="Bottom Navigation">
+    <button type="button" class="nav-item active" data-tab="home" onclick="switchBottomTab('home', this)">
+      <span>&#127968;</span>
+      <small>Home</small>
+    </button>
+    <button type="button" class="nav-item" data-tab="categories" onclick="switchBottomTab('categories', this)">
+      <span>&#9776;</span>
+      <small>Categories</small>
+    </button>
+    <button type="button" id="openTryOnBtn" class="nav-item open-tryon-btn">
+  <span>&#128085;</span>
+  <small>Try-On</small>
+</button>
+
+    <button type="button" id="bottomCartBtn" class="nav-item" data-tab="cart" onclick="switchBottomTab('cart', this)">
+      <span>&#128722; (<span id="bottomCartBadge">0</span>)</span>
+      <small>Cart</small>
+    </button>
+    <button type="button" class="nav-item" data-tab="account" onclick="switchBottomTab('account', this)">
+      <span>&#128100;</span>
+      <small>Account</small>
+    </button>
+    <button type="button" id="openFlyerFullscreenBtn" class="nav-item open-flyer-fullscreen-btn">
+  <span>&#127909;</span>
+  <small>Flyers</small>
+</button>
+  </nav>
+
+  <!-- Full-Screen Cart Modal -->
+  <div id="cartDrawerModal" class="cart-modal-overlay" style="display: none;" aria-hidden="true">
+    <div class="cart-modal-box" role="dialog" aria-modal="true" aria-labelledby="cartModalTitle">
+      <div class="cart-modal-header">
+        <h3 id="cartModalTitle">Your Shopping Cart</h3>
+        <button type="button" id="closeCartModalBtn" class="close-cart-btn" aria-label="Close Cart">&times;</button>
+      </div>
+
+      <div id="modalCartItems" class="modal-cart-items"></div>
+
+      <div class="cart-modal-footer">
+        <div class="promo-row">
+          <input type="text" id="modalPromoInput" placeholder="Code (SKY10)" />
+          <button type="button" id="modalApplyPromoBtn">Apply</button>
+        </div>
+        <p id="promoStatusMessage" class="promo-status"></p>
+        <div class="modal-total-row">
+          <span>Total:</span>
+          <strong id="modalCartTotal">GH₵ 0.00</strong>
+        </div>
+        <div class="modal-action-btns">
+          <button type="button" id="modalClearCartBtn" class="btn-clear">Clear Cart</button>
+          <button type="button" id="modalCheckoutBtn" class="btn-checkout">Checkout on WhatsApp</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+<!-- Virtual Try-On Popup Modal -->
+<div id="tryon-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 9999; align-items: center; justify-content: center; padding: 16px;">
+  <div style="background: #ffffff; color: #111; max-width: 440px; width: 100%; border-radius: 12px; padding: 20px; position: relative; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
+    <button type="button" id="close-tryon-modal" aria-label="Close" style="position: absolute; top: 12px; right: 14px; background: none; border: none; font-size: 22px; cursor: pointer;">&times;</button>
+    <h3 style="margin-top: 0;">Virtual Try-On</h3>
+    <p style="font-size: 14px; color: #555;">Pick a pre-generated look (free) or upload your own photo.</p>
+
+    <!-- Pre-generated images saved in your folder (costs 0 credits) -->
+    <div id="preset-tryon-container" style="margin-bottom: 14px;">
+      <span style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px;">Quick Pre-Generated Looks</span>
+      <div id="preset-tryon-buttons" style="display: flex; gap: 8px; flex-wrap: wrap;"></div>
+    </div>
+
+    <label for="model-photo-file" style="display: block; font-weight: 600; margin-bottom: 6px;">Or Upload Your Photo</label>
+    <input type="file" id="model-photo-file" accept="image/*" style="width: 100%; margin-bottom: 14px;" />
+
+    <button type="button" id="tryon-btn" style="width: 100%; padding: 10px; background: #0d47a1; color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
+      Generate Try-On Look
+    </button>
+
+    <p id="tryon-status" style="margin-top: 10px; font-size: 14px; color: #333;"></p>
+    <img id="tryon-result-img" alt="Virtual try-on result" style="display: none; width: 100%; border-radius: 8px; margin-top: 12px;" />
+  </div>
+</div>
+
+<script type="module">
+  import { Client } from "https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js";
+
+  // 1. Update these paths to match real images in your Sky Gods Enterprise folder
+  const DEFAULT_GARMENT_PATH = "images/your-product.png";
+  const PRESET_TRYONS = {
+    "images/your-product.png": [
+      { label: "Look 1", image: "images/tryon/product-look-1.jpg" },
+      { label: "Look 2", image: "images/tryon/product-look-2.jpg" },
+    ],
+  };
+
+  // Leave blank ("") while out of credits or before pushing to GitHub
+  const FAL_API_KEY = "";
+  const FAL_MODEL_ENDPOINT = "https://fal.run/fal-ai/fashn/tryon/v1.6";
+
+  function fileToDataUrl(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = () => reject(new Error("Could not read selected image."));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function getCachedTryOn(cacheKey) {
+    try {
+      return localStorage.getItem(cacheKey);
+    } catch {
+      return null;
+    }
+  }
+
+  function saveCachedTryOn(cacheKey, imageUrl) {
+    try {
+      localStorage.setItem(cacheKey, imageUrl);
+    } catch {
+      // Ignore storage quota limits
+    }
+  }
+
+  // PLAN B: Free Fallback (Hugging Face IDM-VTON)
+  window.runFreeFallbackTryOn = async function ({ modelImageUrl, garmentPath, statusEl }) {
+    if (statusEl) {
+      statusEl.textContent = "Using free fitting backup... please wait 20–40 seconds.";
+    }
+
+    const [personRes, garmentRes] = await Promise.all([
+      fetch(modelImageUrl),
+      fetch(garmentPath),
+    ]);
+
+    const [personBlob, garmentBlob] = await Promise.all([
+      personRes.blob(),
+      garmentRes.blob(),
+    ]);
+
+    const hfClient = await Client.connect("yisol/IDM-VTON");
+    const hfResult = await hfClient.predict("/tryon", {
+      dict: {
+        background: personBlob,
+        layers: [],
+        composite: null,
+      },
+      garm_img: garmentBlob,
+      garment_des: "Sky Gods Enterprise garment",
+      is_checked: true,
+      is_checked_crop: true,
+      denoise_steps: 30,
+      seed: 42,
+    });
+
+    const freeImageUrl = hfResult?.data?.[0]?.url;
+    if (!freeImageUrl) throw new Error("Free backup returned no image.");
+    return freeImageUrl;
+  };
+
+  // PLAN A: Paid Fal.ai Try-On
+  async function runFalTryOn({ modelImageUrl, garmentPath, category = "auto" }) {
+    if (!FAL_API_KEY) {
+      throw new Error("FAL_NO_CREDITS: No Fal.ai API key/credits configured.");
+    }
+
+    const response = await fetch(FAL_MODEL_ENDPOINT, {
+      method: "POST",
+      headers: {
+        "Authorization": `Key ${FAL_API_KEY}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model_image: modelImageUrl,
+        garment_image: garmentPath,
+        category,
+      }),
+    });
+
+    if (!response.ok) {
+      const errBody = await response.text();
+      const err = new Error(`FAL_HTTP_${response.status}: ${errBody}`);
+      err.status = response.status;
+      throw err;
+    }
+
+    const data = await response.json();
+    const imageUrl = data?.images?.[0]?.url;
+    if (!imageUrl) throw new Error("Fal.ai returned no image URL.");
+    return imageUrl;
+  }
+
+  // Switch between Plan A and Plan B
+  async function applyVirtualTryOn({ modelImageUrl, garmentPath, category = "auto", cacheKey, resultImgEl, statusEl }) {
+    let finalUrl = null;
+
+    try {
+      if (statusEl) statusEl.textContent = "Generating your virtual fit...";
+      finalUrl = await runFalTryOn({ modelImageUrl, garmentPath, category });
+      if (statusEl) statusEl.textContent = "Your Sky Gods look is ready!";
+    } catch (falError) {
+      const status = falError?.status || 0;
+      const msg = (falError?.message || "").toLowerCase();
+      const isCreditOrUnconfigured =
+        !FAL_API_KEY ||
+        status === 402 ||
+        status === 403 ||
+        status === 429 ||
+        msg.includes("credit") ||
+        msg.includes("balance") ||
+        msg.includes("quota") ||
+        msg.includes("payment") ||
+        msg.includes("fal_no_credits");
+
+      if (!isCreditOrUnconfigured) {
+        throw falError;
+      }
+
+      console.warn("Fal.ai out of credits/unavailable, switching to free fallback:", falError);
+      finalUrl = await window.runFreeFallbackTryOn({ modelImageUrl, garmentPath, statusEl });
+      if (statusEl) statusEl.textContent = "Your Sky Gods look is ready! (Free backup)";
+    }
+
+    if (finalUrl && cacheKey) {
+      saveCachedTryOn(cacheKey, finalUrl);
+    }
+
+    if (resultImgEl && finalUrl) {
+      resultImgEl.src = finalUrl;
+      resultImgEl.style.display = "block";
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const modal = document.getElementById("tryon-modal");
+    const openModalBtn = document.getElementById("open-tryon-modal");
+    const closeModalBtn = document.getElementById("close-tryon-modal");
+    const tryOnBtn = document.getElementById("tryon-btn");
+    const fileInput = document.getElementById("model-photo-file");
+    const resultImgEl = document.getElementById("tryon-result-img");
+    const statusEl = document.getElementById("tryon-status");
+    const presetContainer = document.getElementById("preset-tryon-container");
+    const presetButtonsEl = document.getElementById("preset-tryon-buttons");
+
+    // Build pre-generated preset buttons (0 credits used)
+    const presets = PRESET_TRYONS[DEFAULT_GARMENT_PATH] || [];
+    if (presetContainer && presetButtonsEl) {
+      if (presets.length === 0) {
+        presetContainer.style.display = "none";
+      } else {
+        presets.forEach((preset) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = preset.label;
+          btn.style.cssText = "padding: 6px 12px; border: 1px solid #0d47a1; background: #f0f6ff; color: #0d47a1; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px;";
+          btn.addEventListener("click", () => {
+            if (resultImgEl) {
+              resultImgEl.src = preset.image;
+              resultImgEl.style.display = "block";
+            }
+            if (statusEl) {
+              statusEl.textContent = `Showing ${preset.label} (pre-generated, 0 credits used).`;
+            }
+          });
+          presetButtonsEl.appendChild(btn);
+        });
+      }
+    }
+
+    if (openModalBtn && modal) {
+      openModalBtn.addEventListener("click", () => {
+        modal.style.display = "flex";
+      });
+    }
+
+    if (closeModalBtn && modal) {
+      closeModalBtn.addEventListener("click", () => {
+        modal.style.display = "none";
+      });
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.style.display = "none";
+      });
+    }
+
+    if (!tryOnBtn) return;
+
+    tryOnBtn.addEventListener("click", async () => {
+      const file = fileInput?.files?.[0];
+      if (!file) {
+        if (statusEl) statusEl.textContent = "Please choose a photo from your device first (or tap a preset look above).";
+        return;
+      }
+
+      const cacheKey = `sky_gods_tryon_${DEFAULT_GARMENT_PATH}_${file.name}_${file.size}`;
+      const cachedUrl = getCachedTryOn(cacheKey);
+      if (cachedUrl) {
+        if (resultImgEl) {
+          resultImgEl.src = cachedUrl;
+          resultImgEl.style.display = "block";
+        }
+        if (statusEl) statusEl.textContent = "Loaded cached look (0 credits used).";
+        return;
+      }
+
+      tryOnBtn.disabled = true;
+      if (statusEl) statusEl.textContent = "Preparing your photo...";
+
+      try {
+        const modelImageDataUrl = await fileToDataUrl(file);
+        await applyVirtualTryOn({
+          modelImageUrl: modelImageDataUrl,
+          garmentPath: DEFAULT_GARMENT_PATH,
+          category: "auto",
+          cacheKey,
+          resultImgEl,
+          statusEl,
+        });
+      } catch (err) {
+        console.error(err);
+        if (statusEl) {
+          statusEl.textContent = "Could not generate try-on right now. Please try again shortly.";
+        }
+      } finally {
+        tryOnBtn.disabled = false;
+      }
+    });
+  });
+</script>
+</body>
+</html>
