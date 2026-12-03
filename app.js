@@ -1384,7 +1384,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const modelImageDataUrl = await fileToDataUrl(file);
       await applyVirtualTryOn({
         modelImageUrl: modelImageDataUrl,
-        garmentPath: "images/Men long sleeves Hoodies", // Replace with an actual clothing image in your images/ folder
+        garmentPath: "images/Men long sleeves Hoodies 21.jpg", // Replace with an actual clothing image in your images/ folder
         category: "auto",
         resultImgEl,
         statusEl
