@@ -179,36 +179,17 @@
     <button type="button" id="close-tryon-modal" style="position:absolute; top:12px; right:14px; background:none; border:none; font-size:22px; cursor:pointer; color:#333;">&times;</button>
 
     <h3 style="margin:0 0 6px; font-size:18px;">Virtual Auto-Fitting</h3>
-    <p style="margin:0 0 12px; font-size:13px; color:#555;">Choose an item from Sky Gods Enterprise and upload your photo.</p>
+    <p style="margin:0 0 12px; font-size:13px; color:#555;">Pick an item and upload your photo.</p>
 
-    <!-- Category Filter -->
-    <label for="tryon-category-select" style="display:block; font-size:12px; font-weight:bold; margin-bottom:4px;">1. Select Category</label>
-    <select id="tryon-category-select" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; margin-bottom:10px; font-size:14px;">
-      <option value="all">All Fashion & Footwear</option>
-      <option value="tops">Tops (Shirts, Hoodies, Jackets)</option>
-      <option value="bottoms">Downs / Bottoms (Trousers, Jeans, Shorts, Skirts)</option>
-      <option value="full">Full Outfits / Dresses</option>
-      <option value="footwear">Footwear & Socks (Sneakers, Shoes, Slides, Socks)</option>
-      <option value="eyewear">Spectacles & Sunglasses</option>
-      <option value="watches">Watches</option>
-      <option value="jewelry">Necklaces & Jewelry</option>
-    </select>
-
-    <!-- Item Picker -->
-    <label for="tryon-item-select" style="display:block; font-size:12px; font-weight:bold; margin-bottom:4px;">2. Select Item</label>
+    <label for="tryon-item-select" style="display:block; font-size:12px; font-weight:bold; margin-bottom:4px;">1. Select Item</label>
     <select id="tryon-item-select" style="width:100%; padding:10px; border:1px solid #ccc; border-radius:8px; margin-bottom:10px; font-size:14px;"></select>
 
-    <!-- Selected Item Preview -->
     <div style="display:flex; align-items:center; gap:10px; background:#f6f6f6; padding:8px 10px; border-radius:8px; margin-bottom:12px;">
       <img id="tryon-garment-preview" src="" alt="Selected Item" style="width:54px; height:54px; object-fit:cover; border-radius:6px; background:#ddd;" />
-      <div style="font-size:12px; color:#333;">
-        <div id="tryon-item-label" style="font-weight:bold;"></div>
-        <div id="tryon-item-hint" style="color:#666; margin-top:2px;"></div>
-      </div>
+      <div id="tryon-item-label" style="font-size:12px; font-weight:bold; color:#333;"></div>
     </div>
 
-    <!-- Photo Upload -->
-    <label for="tryon-photo-input" style="display:block; font-size:12px; font-weight:bold; margin-bottom:4px;">3. Upload Your Photo</label>
+    <label for="tryon-photo-input" style="display:block; font-size:12px; font-weight:bold; margin-bottom:4px;">2. Upload Your Photo</label>
     <input type="file" id="tryon-photo-input" accept="image/*" style="width:100%; margin-bottom:12px; font-size:14px;" />
 
     <button type="button" id="generate-tryon-btn" style="width:100%; padding:12px; background:#111111; color:#ffffff; border:none; border-radius:8px; font-weight:bold; font-size:15px; cursor:pointer;">
@@ -223,103 +204,55 @@
   </div>
 </div>
 
-<!-- Online (Fal.ai) + Free Fallback (IDM-VTON) Auto-Fitting Script -->
 <script type="module">
   import { Client } from "https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js";
 
-  const FAL_API_KEY = ""; // Leave blank "" to use the free IDM-VTON fallback
+  const FAL_API_KEY = ""; // Leave "" for free IDM-VTON fallback, or put your Fal.ai key here
 
-  // Replace these paths with exact filenames from your /images folder
+  // Keep only the few items you want—just replace each path with an exact file in /images
   const CATALOG_ITEMS = [
-    // TOPS
-    { name: "Black Bear Sweatshirt", group: "tops", falCategory: "tops", description: "black graphic sweatshirt", path: "images/Big Men Tops & Down Attire.jpg" },
-    { name: "Classic Streetwear Hoodie", group: "tops", falCategory: "tops", description: "long sleeve pullover hoodie", path: "images/Big Men Hoodies.jpg" },
-    { name: "Signature T-Shirt", group: "tops", falCategory: "tops", description: "short sleeve cotton t-shirt", path: "images/tshirt.jpg" },
-
-    // DOWNS / BOTTOMS
-    { name: "Cargo Pants / Trousers", group: "bottoms", falCategory: "bottoms", description: "casual cargo trousers", path: "images/trousers.jpg" },
-    { name: "Denim Jeans", group: "bottoms", falCategory: "bottoms", description: "denim jeans", path: "images/jeans.jpg" },
-    { name: "Casual Shorts", group: "bottoms", falCategory: "bottoms", description: "casual knee-length shorts", path: "images/shorts.jpg" },
-
-    // FULL OUTFITS
-    { name: "Two-Piece Set / Dress", group: "full", falCategory: "one-pieces", description: "full outfit set", path: "images/full-outfit.jpg" },
-
-    // FOOTWEAR & SOCKS
-    { name: "Low-Top Sneakers", group: "footwear", falCategory: "auto", description: "athletic sneakers footwear", path: "images/Men multi-colours sneaker.jpg" },
-    { name: "Leather Shoes / Loafers", group: "footwear", falCategory: "auto", description: "dress shoes footwear", path: "images/shoes.jpg" },
-    { name: "Crew Socks", group: "footwear", falCategory: "auto", description: "cotton crew socks", path: "images/socks.jpg" },
-
-    // SPECTACLES & EYEWEAR
-    { name: "Designer Sunglasses", group: "eyewear", falCategory: "auto", description: "fashion sunglasses eyewear", path: "images/Unisex Anti Blue light spectacles 24.jpg" },
-    { name: "Clear Frame Spectacles", group: "eyewear", falCategory: "auto", description: "optical spectacles glasses", path: "images/spectacles.jpg" },
-
-    // WATCHES
-    { name: "Luxury Wristwatch", group: "watches", falCategory: "auto", description: "metal wristwatch on wrist", path: "images/Men stainless steel watch 15.jpg" },
-
-    // NECKLACES & JEWELRY
-    { name: "Cuban Link Necklace", group: "jewelry", falCategory: "auto", description: "chain necklace jewelry", path: "images/Ladies Gift set.jpg" },
-    { name: "Bracelet & Ring Set", group: "jewelry", falCategory: "auto", description: "wrist bracelet and ring jewelry", path: "images/2in1set Couples Necklace.jpg" }
+    { name: "Black Bear Sweatshirt", falCategory: "tops", description: "black sweatshirt", path: "images/Big Men Hoodies.jpg" },
+    { name: "Sneakers", falCategory: "auto", description: "sneakers footwear", path: "images/Men multi-Colours sneaker.jpg" },
+    { name: "Wristwatch", falCategory: "auto", description: "wristwatch", path: "images/Men stainless steel watch 15.jpg" },
+    { name: "Necklace", falCategory: "auto", description: "chain necklace", path: "images/Ladies Gift set.jpg" }
   ];
 
   const modal = document.getElementById("tryon-modal");
   const openBtn = document.getElementById("open-tryon-modal");
   const closeBtn = document.getElementById("close-tryon-modal");
-  const categorySelect = document.getElementById("tryon-category-select");
   const itemSelect = document.getElementById("tryon-item-select");
   const garmentPreview = document.getElementById("tryon-garment-preview");
   const itemLabel = document.getElementById("tryon-item-label");
-  const itemHint = document.getElementById("tryon-item-hint");
   const fileInput = document.getElementById("tryon-photo-input");
   const generateBtn = document.getElementById("generate-tryon-btn");
   const statusEl = document.getElementById("tryon-status");
   const resultImgEl = document.getElementById("tryon-result-img");
 
-  function getFilteredItems() {
-    const selectedGroup = categorySelect.value;
-    if (selectedGroup === "all") return CATALOG_ITEMS;
-    return CATALOG_ITEMS.filter((item) => item.group === selectedGroup);
-  }
-
   function updatePreview() {
-    const items = getFilteredItems();
-    const current = items[itemSelect.selectedIndex] || items[0];
+    const current = CATALOG_ITEMS[itemSelect.selectedIndex] || CATALOG_ITEMS[0];
     if (!current) return;
-
     garmentPreview.src = current.path;
     itemLabel.textContent = current.name;
-
-    if (["footwear", "eyewear", "watches", "jewelry"].includes(current.group)) {
-      itemHint.textContent = "Tip: Use a clear photo showing your feet, face, or wrist.";
-    } else {
-      itemHint.textContent = "Tip: Use a clear front-facing upper or full-body photo.";
-    }
   }
 
-  function populateItems() {
-    const items = getFilteredItems();
-    itemSelect.innerHTML = "";
-    items.forEach((item, index) => {
-      const opt = document.createElement("option");
-      opt.value = String(index);
-      opt.textContent = item.name;
-      itemSelect.appendChild(opt);
-    });
-    updatePreview();
-  }
-
-  categorySelect.addEventListener("change", populateItems);
+  CATALOG_ITEMS.forEach((item, index) => {
+    const opt = document.createElement("option");
+    opt.value = String(index);
+    opt.textContent = item.name;
+    itemSelect.appendChild(opt);
+  });
   itemSelect.addEventListener("change", updatePreview);
-  populateItems();
+  updatePreview();
 
-  openBtn.addEventListener("click", () => {
-    modal.style.display = "flex";
+  openBtn?.addEventListener("click", () => {
+    if (modal) modal.style.display = "flex";
   });
 
-  closeBtn.addEventListener("click", () => {
-    modal.style.display = "none";
+  closeBtn?.addEventListener("click", () => {
+    if (modal) modal.style.display = "none";
   });
 
-  modal.addEventListener("click", (e) => {
+  modal?.addEventListener("click", (e) => {
     if (e.target === modal) modal.style.display = "none";
   });
 
@@ -373,19 +306,15 @@
     return outUrl;
   }
 
-  generateBtn.addEventListener("click", async () => {
-    const file = fileInput.files?.[0];
+  generateBtn?.addEventListener("click", async () => {
+    const file = fileInput?.files?.[0];
     if (!file) {
       statusEl.textContent = "Please choose a photo first.";
       return;
     }
 
-    const items = getFilteredItems();
-    const selectedItem = items[itemSelect.selectedIndex] || items[0];
-    if (!selectedItem) {
-      statusEl.textContent = "Please select an item first.";
-      return;
-    }
+    const selectedItem = CATALOG_ITEMS[itemSelect.selectedIndex] || CATALOG_ITEMS[0];
+    if (!selectedItem) return;
 
     generateBtn.disabled = true;
     resultImgEl.style.display = "none";
@@ -409,7 +338,7 @@
       statusEl.textContent = "Done!";
     } catch (err) {
       console.error("Try-On Error:", err);
-      statusEl.textContent = "Could not generate right now. Check that the item image exists in /images.";
+      statusEl.textContent = "Could not generate right now. Check that the image path exists in /images.";
     } finally {
       generateBtn.disabled = false;
     }
