@@ -1281,3 +1281,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 })();
+window.inventory = inventory;
+window.cart = cart;
+window.addToCartById = addToCartById;
+window.updateCartUI = updateCartUI;
+window.openCartModal = openCartModal;
