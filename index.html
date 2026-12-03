@@ -99,11 +99,6 @@
       <span>&#9776;</span>
       <small>Categories</small>
     </button>
-    <button type="button" id="openTryOnBtn" class="nav-item open-tryon-btn">
-  <span>&#128085;</span>
-  <small>Try-On</small>
-</button>
-
     <button type="button" id="bottomCartBtn" class="nav-item" data-tab="cart" onclick="switchBottomTab('cart', this)">
       <span>&#128722; (<span id="bottomCartBadge">0</span>)</span>
       <small>Cart</small>
@@ -147,274 +142,149 @@
   </div>
 
   <script src="app.js"></script>
+  <!-- Floating Try-On Button -->
+<button type="button" id="open-tryon-modal" style="position:fixed; bottom:78px; right:16px; z-index:9998; background:#111111; color:#ffffff; border:none; border-radius:999px; padding:12px 18px; font-weight:bold; font-size:14px; box-shadow:0 4px 14px rgba(0,0,0,0.3); cursor:pointer;">
+  👕 Try-On
+</button>
+
 <!-- Virtual Try-On Popup Modal -->
-<div id="tryon-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 9999; align-items: center; justify-content: center; padding: 16px;">
-  <div style="background: #ffffff; color: #111; max-width: 440px; width: 100%; border-radius: 12px; padding: 20px; position: relative; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 30px rgba(0,0,0,0.3);">
-    <button type="button" id="close-tryon-modal" aria-label="Close" style="position: absolute; top: 12px; right: 14px; background: none; border: none; font-size: 22px; cursor: pointer;">&times;</button>
-    <h3 style="margin-top: 0;">Virtual Try-On</h3>
-    <p style="font-size: 14px; color: #555;">Pick a pre-generated look (free) or upload your own photo.</p>
+<div id="tryon-modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9999; align-items:center; justify-content:center; padding:16px;">
+  <div style="background:#ffffff; color:#111111; width:100%; max-width:420px; border-radius:14px; padding:20px; position:relative; box-shadow:0 10px 30px rgba(0,0,0,0.3); font-family:sans-serif;">
+    <button type="button" id="close-tryon-modal" style="position:absolute; top:12px; right:14px; background:none; border:none; font-size:22px; cursor:pointer; color:#333;">&times;</button>
 
-    <!-- Pre-generated images saved in your folder (costs 0 credits) -->
-    <div id="preset-tryon-container" style="margin-bottom: 14px;">
-      <span style="display: block; font-weight: 600; margin-bottom: 6px; font-size: 14px;">Quick Pre-Generated Looks</span>
-      <div id="preset-tryon-buttons" style="display: flex; gap: 8px; flex-wrap: wrap;"></div>
-    </div>
+    <h3 style="margin:0 0 8px; font-size:18px;">Virtual Auto-Fitting</h3>
+    <p style="margin:0 0 14px; font-size:13px; color:#555;">Upload a clear front-facing photo to try on this outfit.</p>
 
-    <label for="model-photo-file" style="display: block; font-weight: 600; margin-bottom: 6px;">Or Upload Your Photo</label>
-    <input type="file" id="model-photo-file" accept="image/*" style="width: 100%; margin-bottom: 14px;" />
+    <input type="file" id="tryon-photo-input" accept="image/*" style="width:100%; margin-bottom:12px; font-size:14px;" />
 
-    <button type="button" id="tryon-btn" style="width: 100%; padding: 10px; background: #0d47a1; color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer;">
+    <button type="button" id="generate-tryon-btn" style="width:100%; padding:12px; background:#111111; color:#ffffff; border:none; border-radius:8px; font-weight:bold; font-size:15px; cursor:pointer;">
       Generate Try-On Look
     </button>
 
-    <p id="tryon-status" style="margin-top: 10px; font-size: 14px; color: #333;"></p>
-    <img id="tryon-result-img" alt="Virtual try-on result" style="display: none; width: 100%; border-radius: 8px; margin-top: 12px;" />
+    <p id="tryon-status" style="margin:12px 0 0; font-size:13px; color:#444; text-align:center;"></p>
+
+    <div style="margin-top:14px; text-align:center;">
+      <img id="tryon-result-img" alt="Virtual Try-On Result" style="display:none; max-width:100%; max-height:360px; border-radius:10px; margin:0 auto;" />
+    </div>
   </div>
 </div>
 
+<!-- Online (Fal.ai) + Free Fallback (IDM-VTON) Auto-Fitting Script -->
 <script type="module">
   import { Client } from "https://cdn.jsdelivr.net/npm/@gradio/client/dist/index.min.js";
 
-  // 1. Update these paths to match real images in your Sky Gods Enterprise folder
-  const DEFAULT_GARMENT_PATH = "images/your-product.png";
-  const PRESET_TRYONS = {
-    "images/your-product.png": [
-      { label: "Look 1", image: "images/tryon/product-look-1.jpg" },
-      { label: "Look 2", image: "images/tryon/product-look-2.jpg" },
-    ],
-  };
-
-  // Leave blank ("") while out of credits or before pushing to GitHub
+  // 1. Replace with an exact image file inside your /images folder
+  const DEFAULT_GARMENT_PATH = "images/Men long sleeves Hoodies 21.jpg";
+  // 2. Optional: Add your Fal.ai key for fast online fitting, or leave "" to use the free IDM-VTON fallback
   const FAL_API_KEY = "";
-  const FAL_MODEL_ENDPOINT = "https://fal.run/fal-ai/fashn/tryon/v1.6";
+
+  const modal = document.getElementById("tryon-modal");
+  const openBtn = document.getElementById("open-tryon-modal");
+  const closeBtn = document.getElementById("close-tryon-modal");
+  const fileInput = document.getElementById("tryon-photo-input");
+  const generateBtn = document.getElementById("generate-tryon-btn");
+  const statusEl = document.getElementById("tryon-status");
+  const resultImgEl = document.getElementById("tryon-result-img");
+
+  // Open & close popup
+  openBtn.addEventListener("click", () => {
+    modal.style.display = "flex";
+  });
+
+  closeBtn.addEventListener("click", () => {
+    modal.style.display = "none";
+  });
+
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) modal.style.display = "none";
+  });
 
   function fileToDataUrl(file) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onload = () => resolve(reader.result);
-      reader.onerror = () => reject(new Error("Could not read selected image."));
+      reader.onerror = reject;
       reader.readAsDataURL(file);
     });
   }
 
-  function getCachedTryOn(cacheKey) {
-    try {
-      return localStorage.getItem(cacheKey);
-    } catch {
-      return null;
-    }
-  }
-
-  function saveCachedTryOn(cacheKey, imageUrl) {
-    try {
-      localStorage.setItem(cacheKey, imageUrl);
-    } catch {
-      // Ignore storage quota limits
-    }
-  }
-
-  // PLAN B: Free Fallback (Hugging Face IDM-VTON)
-  window.runFreeFallbackTryOn = async function ({ modelImageUrl, garmentPath, statusEl }) {
-    if (statusEl) {
-      statusEl.textContent = "Using free fitting backup... please wait 20–40 seconds.";
-    }
-
-    const [personRes, garmentRes] = await Promise.all([
-      fetch(modelImageUrl),
-      fetch(garmentPath),
-    ]);
-
-    const [personBlob, garmentBlob] = await Promise.all([
-      personRes.blob(),
-      garmentRes.blob(),
-    ]);
-
-    const hfClient = await Client.connect("yisol/IDM-VTON");
-    const hfResult = await hfClient.predict("/tryon", {
-      dict: {
-        background: personBlob,
-        layers: [],
-        composite: null,
-      },
-      garm_img: garmentBlob,
-      garment_des: "Sky Gods Enterprise garment",
-      is_checked: true,
-      is_checked_crop: true,
-      denoise_steps: 30,
-      seed: 42,
-    });
-
-    const freeImageUrl = hfResult?.data?.[0]?.url;
-    if (!freeImageUrl) throw new Error("Free backup returned no image.");
-    return freeImageUrl;
-  };
-
-  // PLAN A: Paid Fal.ai Try-On
-  async function runFalTryOn({ modelImageUrl, garmentPath, category = "auto" }) {
-    if (!FAL_API_KEY) {
-      throw new Error("FAL_NO_CREDITS: No Fal.ai API key/credits configured.");
-    }
-
-    const response = await fetch(FAL_MODEL_ENDPOINT, {
+  // Primary Online API: Fal.ai FASHN v1.6
+  async function runFalTryOn(humanImageUrl, garmentImageUrl) {
+    const res = await fetch("https://fal.run/fal-ai/fashn/tryon/v1.6", {
       method: "POST",
       headers: {
         "Authorization": `Key ${FAL_API_KEY}`,
-        "Content-Type": "application/json",
+        "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model_image: modelImageUrl,
-        garment_image: garmentPath,
-        category,
-      }),
+        model_image: humanImageUrl,
+        garment_image: garmentImageUrl,
+        category: "auto"
+      })
     });
-
-    if (!response.ok) {
-      const errBody = await response.text();
-      const err = new Error(`FAL_HTTP_${response.status}: ${errBody}`);
-      err.status = response.status;
-      throw err;
-    }
-
-    const data = await response.json();
-    const imageUrl = data?.images?.[0]?.url;
-    if (!imageUrl) throw new Error("Fal.ai returned no image URL.");
-    return imageUrl;
+    if (!res.ok) throw new Error("Fal.ai request failed");
+    const data = await res.json();
+    const outUrl = data?.images?.[0]?.url;
+    if (!outUrl) throw new Error("No image returned from Fal.ai");
+    return outUrl;
   }
 
-  // Switch between Plan A and Plan B
-  async function applyVirtualTryOn({ modelImageUrl, garmentPath, category = "auto", cacheKey, resultImgEl, statusEl }) {
-    let finalUrl = null;
+  // Free Fallback: Hugging Face IDM-VTON
+  async function runIdmVtonFallback(humanFile, garmentUrl) {
+    const garmentRes = await fetch(garmentUrl);
+    if (!garmentRes.ok) throw new Error("Garment image not found at: " + garmentUrl);
+    const garmentBlob = await garmentRes.blob();
+
+    const client = await Client.connect("yisol/IDM-VTON");
+    const result = await client.predict("/tryon", {
+      dict: { background: humanFile, layers: [], composite: null },
+      garm_img: garmentBlob,
+      garment_des: "stylish apparel",
+      is_checked: true,
+      is_checked_crop: false,
+      denoise_steps: 30,
+      seed: 42
+    });
+
+    const outUrl = result?.data?.[0]?.url || result?.data?.[0];
+    if (!outUrl) throw new Error("No image returned from IDM-VTON");
+    return outUrl;
+  }
+
+  // Run Auto-Fitting on Click
+  generateBtn.addEventListener("click", async () => {
+    const file = fileInput.files?.[0];
+    if (!file) {
+      statusEl.textContent = "Please choose a photo first.";
+      return;
+    }
+
+    generateBtn.disabled = true;
+    resultImgEl.style.display = "none";
+    statusEl.textContent = "Preparing your photo...";
 
     try {
-      if (statusEl) statusEl.textContent = "Generating your virtual fit...";
-      finalUrl = await runFalTryOn({ modelImageUrl, garmentPath, category });
-      if (statusEl) statusEl.textContent = "Your Sky Gods look is ready!";
-    } catch (falError) {
-      const status = falError?.status || 0;
-      const msg = (falError?.message || "").toLowerCase();
-      const isCreditOrUnconfigured =
-        !FAL_API_KEY ||
-        status === 402 ||
-        status === 403 ||
-        status === 429 ||
-        msg.includes("credit") ||
-        msg.includes("balance") ||
-        msg.includes("quota") ||
-        msg.includes("payment") ||
-        msg.includes("fal_no_credits");
+      const garmentFullUrl = new URL(DEFAULT_GARMENT_PATH, window.location.href).href;
+      let finalImageUrl = "";
 
-      if (!isCreditOrUnconfigured) {
-        throw falError;
-      }
-
-      console.warn("Fal.ai out of credits/unavailable, switching to free fallback:", falError);
-      finalUrl = await window.runFreeFallbackTryOn({ modelImageUrl, garmentPath, statusEl });
-      if (statusEl) statusEl.textContent = "Your Sky Gods look is ready! (Free backup)";
-    }
-
-    if (finalUrl && cacheKey) {
-      saveCachedTryOn(cacheKey, finalUrl);
-    }
-
-    if (resultImgEl && finalUrl) {
-      resultImgEl.src = finalUrl;
-      resultImgEl.style.display = "block";
-    }
-  }
-
-  document.addEventListener("DOMContentLoaded", () => {
-    const modal = document.getElementById("tryon-modal");
-    const openModalBtn = document.getElementById("open-tryon-modal");
-    const closeModalBtn = document.getElementById("close-tryon-modal");
-    const tryOnBtn = document.getElementById("tryon-btn");
-    const fileInput = document.getElementById("model-photo-file");
-    const resultImgEl = document.getElementById("tryon-result-img");
-    const statusEl = document.getElementById("tryon-status");
-    const presetContainer = document.getElementById("preset-tryon-container");
-    const presetButtonsEl = document.getElementById("preset-tryon-buttons");
-
-    // Build pre-generated preset buttons (0 credits used)
-    const presets = PRESET_TRYONS[DEFAULT_GARMENT_PATH] || [];
-    if (presetContainer && presetButtonsEl) {
-      if (presets.length === 0) {
-        presetContainer.style.display = "none";
+      if (FAL_API_KEY.trim() !== "") {
+        statusEl.textContent = "Generating online fit (Fal.ai)...";
+        const humanDataUrl = await fileToDataUrl(file);
+        finalImageUrl = await runFalTryOn(humanDataUrl, garmentFullUrl);
       } else {
-        presets.forEach((preset) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.textContent = preset.label;
-          btn.style.cssText = "padding: 6px 12px; border: 1px solid #0d47a1; background: #f0f6ff; color: #0d47a1; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px;";
-          btn.addEventListener("click", () => {
-            if (resultImgEl) {
-              resultImgEl.src = preset.image;
-              resultImgEl.style.display = "block";
-            }
-            if (statusEl) {
-              statusEl.textContent = `Showing ${preset.label} (pre-generated, 0 credits used).`;
-            }
-          });
-          presetButtonsEl.appendChild(btn);
-        });
+        statusEl.textContent = "Running free auto-fitting backup (20–40s)...";
+        finalImageUrl = await runIdmVtonFallback(file, garmentFullUrl);
       }
+
+      resultImgEl.src = finalImageUrl;
+      resultImgEl.style.display = "block";
+      statusEl.textContent = "Done!";
+    } catch (err) {
+      console.error("Try-On Error:", err);
+      statusEl.textContent = "Could not generate right now. Check console or try again.";
+    } finally {
+      generateBtn.disabled = false;
     }
-
-    if (openModalBtn && modal) {
-      openModalBtn.addEventListener("click", () => {
-        modal.style.display = "flex";
-      });
-    }
-
-    if (closeModalBtn && modal) {
-      closeModalBtn.addEventListener("click", () => {
-        modal.style.display = "none";
-      });
-      modal.addEventListener("click", (e) => {
-        if (e.target === modal) modal.style.display = "none";
-      });
-    }
-
-    if (!tryOnBtn) return;
-
-    tryOnBtn.addEventListener("click", async () => {
-      const file = fileInput?.files?.[0];
-      if (!file) {
-        if (statusEl) statusEl.textContent = "Please choose a photo from your device first (or tap a preset look above).";
-        return;
-      }
-
-      const cacheKey = `sky_gods_tryon_${DEFAULT_GARMENT_PATH}_${file.name}_${file.size}`;
-      const cachedUrl = getCachedTryOn(cacheKey);
-      if (cachedUrl) {
-        if (resultImgEl) {
-          resultImgEl.src = cachedUrl;
-          resultImgEl.style.display = "block";
-        }
-        if (statusEl) statusEl.textContent = "Loaded cached look (0 credits used).";
-        return;
-      }
-
-      tryOnBtn.disabled = true;
-      if (statusEl) statusEl.textContent = "Preparing your photo...";
-
-      try {
-        const modelImageDataUrl = await fileToDataUrl(file);
-        await applyVirtualTryOn({
-          modelImageUrl: modelImageDataUrl,
-          garmentPath: "images/Men long sleeves Hoodies 21.jpg",
-          category: "auto",
-          cacheKey,
-          resultImgEl,
-          statusEl,
-        });
-      } catch (err) {
-        console.error(err);
-        if (statusEl) {
-          statusEl.textContent = "Could not generate try-on right now. Please try again shortly.";
-        }
-      } finally {
-        tryOnBtn.disabled = false;
-      }
-    });
   });
 </script>
 </body>
